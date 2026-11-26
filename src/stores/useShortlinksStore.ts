@@ -14,7 +14,7 @@ export async function resolveShortlink(longUrl: string): Promise<APIShortlink | 
   const response = await fetch(url);
   if (response.status === 404) return null;
   if (!response.ok) {
-    throw new Error("Erreur lors de la résolution du lien court");
+    throw await parseApiError(response, "Erreur lors de la résolution du lien court");
   }
   const json: ShortlinkResponse = await response.json();
   return json.data;
@@ -37,7 +37,7 @@ export async function createShortlink(longUrl: string, turnstileToken: string, c
     body: formData,
   });
   if (!response.ok) {
-    throw new Error("Erreur lors de la création du lien court");
+    throw await parseApiError(response, "Erreur lors de la création du lien court");
   }
   const json: ShortlinkResponse = await response.json();
   return json.data;
