@@ -1,4 +1,4 @@
-export { DocsHeader } from "./DocsHeader";
+export { DocsHeader } from "./Header";
 export { DocsFooter } from "./Footer";
 export { DocsShell } from "./DocsShell";
 export { CookieConsent } from "./CookieConsent";
