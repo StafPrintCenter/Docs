@@ -60,7 +60,7 @@ export function createResourceStore<T>({
     const response = await fetch(url);
 
     if (!response.ok) {
-      throw new Error(`Erreur lors de la récupération de la ressource "${resourceKey}"`);
+      throw await parseApiError(response, `Erreur lors de la récupération de la ressource "${resourceKey}"`);
     }
 
     return response.json();
@@ -74,7 +74,7 @@ export function createResourceStore<T>({
     const response = await fetch(url);
     if (response.status === 404) return null;
     if (!response.ok) {
-      throw new Error(`Erreur lors de la récupération d'un élément de "${resourceKey}"`);
+      throw await parseApiError(response, `Erreur lors de la récupération d'un élément de "${resourceKey}"`);
     }
     const json: DetailResponse<T> = await response.json();
     return json.data;
