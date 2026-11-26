@@ -1,5 +1,6 @@
 import { type APIShortlink, type ShortlinkCategory } from "@/data/shortlinks";
 import { resolveApiUrl } from "@/lib/api/resolve-url";
+import { parseApiError } from "@/lib/api/error";
 
 type ShortlinkResponse = { data: APIShortlink };
 

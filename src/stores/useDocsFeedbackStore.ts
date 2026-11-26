@@ -1,4 +1,5 @@
 import { resolveApiUrl } from "@/lib/api/resolve-url";
+import { parseApiError } from "@/lib/api/error";
 import type { APIArticleFeedback, ArticleVote } from "@/data/docs-feedback";
 
 type FeedbackResponse = { data: APIArticleFeedback };
