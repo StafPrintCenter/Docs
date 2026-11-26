@@ -4,8 +4,6 @@ import type { APIArticleFeedback, ArticleVote } from "@/data/docs-feedback";
 
 type FeedbackResponse = { data: APIArticleFeedback };
 
-export { ApiError as DocsFeedbackApiError } from "@/lib/api/error";
-
 export interface SubmitArticleFeedbackParams {
   articleKey: string;
   vote: ArticleVote;
