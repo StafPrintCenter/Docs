@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { useParams } from "@tanstack/react-router";
 import { CheckCircle2, ThumbsDown, ThumbsUp, Loader2, AlertCircle } from "lucide-react";
 import { useArticleFeedback } from "@/hooks/useArticleFeedback";
-import { submitArticleFeedback, DocsFeedbackApiError } from "@/stores/useDocsFeedbackStore";
+import { submitArticleFeedback } from "@/stores/useDocsFeedbackStore";
 import { SITE } from "@/data/site";
 import { TurnstileField } from "@/components/site";
 
@@ -43,7 +43,7 @@ export function ArticleFeedback({ articleKey: articleKeyProp }: ArticleFeedbackP
       save({ vote: result.vote, comment: result.comment ?? undefined, at: result.createdAt });
       setStep("submitted");
     } catch (err) {
-      const message = err instanceof DocsFeedbackApiError ? err.message : "Une erreur est survenue lors de l'envoi.";
+      const message = err instanceof Error ? err.message : "Une erreur est survenue lors de l'envoi.";
       setError(message);
       setStep(vote === "down" ? "askComment" : "idle");
     } finally {
