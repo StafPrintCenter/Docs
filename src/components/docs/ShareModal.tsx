@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Check, Copy, Loader2, Mail, QrCode, X } from "lucide-react";
 import { WhatsAppIcon, FacebookIcon, LinkedinIcon, XIcon } from "@/components/site/icons";
 import { QrCodeAutoPanel } from "@/components/pages/docs/QrCodeAutoPanel";
+import { TurnstileField } from "@/components/site";
 import { getOrCreateShortlink } from "@/stores/useShortlinksStore";
 import type { APIShortlink, ShortlinkCategory } from "@/data/shortlinks";
 
@@ -33,19 +34,17 @@ export function ShareModal({
   const [isLoading, setIsLoading] = useState(false);
   const [copied, setCopied] = useState(false);
   const [showQr, setShowQr] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const [turnstileResetSignal, setTurnstileResetSignal] = useState(0);
 
   useEffect(() => {
-    if (!open || !url) return;
+    if (!open || !url || !turnstileToken) return;
 
-    setCopied(false);
-    setShortlink(null);
-    setShowQr(false);
     setIsLoading(true);
-
     let alive = true;
 
     // Raccourcissement de l'URL avec catégorie "document"
-    getOrCreateShortlink(url, category)
+    getOrCreateShortlink(url, turnstileToken, category)
       .then((link) => {
         if (alive && link) {
           setShortlink(link);
@@ -55,13 +54,29 @@ export function ShareModal({
         // Fallback transparent sur l'URL longue d'origine en cas d'erreur backend
       })
       .finally(() => {
-        if (alive) setIsLoading(false);
+        if (alive) {
+          setIsLoading(false);
+          setTurnstileToken(null);
+          setTurnstileResetSignal((current) => current + 1);
+        }
       });
 
     return () => {
       alive = false;
     };
-  }, [open, url, category]);
+  }, [open, url, category, turnstileToken]);
+
+  useEffect(() => {
+    if (!open) {
+      setTurnstileToken(null);
+      setTurnstileResetSignal((current) => current + 1);
+      return;
+    }
+
+    setCopied(false);
+    setShortlink(null);
+    setShowQr(false);
+  }, [open, url]);
 
   if (!open) return null;
 
@@ -155,6 +170,14 @@ export function ShareModal({
             >
               <X className="size-4" />
             </button>
+          </div>
+
+          <div className="mt-4">
+            <TurnstileField
+              action="shortlink_create"
+              onTokenChange={setTurnstileToken}
+              resetSignal={turnstileResetSignal}
+            />
           </div>
 
           {/* Réseaux sociaux */}
