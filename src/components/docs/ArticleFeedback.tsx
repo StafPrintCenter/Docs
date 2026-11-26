@@ -4,7 +4,7 @@ import { CheckCircle2, ThumbsDown, ThumbsUp, Loader2, AlertCircle } from "lucide
 import { useArticleFeedback } from "@/hooks/useArticleFeedback";
 import { submitArticleFeedback, DocsFeedbackApiError } from "@/stores/useDocsFeedbackStore";
 import { SITE } from "@/data/site";
-import { TurnstileField } from "@/components/sited";
+import { TurnstileField } from "@/components/site";
 
 interface ArticleFeedbackProps {
   /** Optionnel — si absent, déduit automatiquement de l'URL courante (/docs/$space/$slug → "space/slug") */
