@@ -17,6 +17,7 @@ export interface SubmitArticleFeedbackParams {
   articleKey: string;
   vote: ArticleVote;
   comment?: string;
+  turnstileToken: string;
 }
 
 /**
@@ -30,6 +31,7 @@ export async function submitArticleFeedback(params: SubmitArticleFeedbackParams)
   formData.append("article_key", params.articleKey);
   formData.append("vote", params.vote);
   if (params.comment) formData.append("comment", params.comment);
+  formData.append("cf-turnstile-response", params.turnstileToken);
 
   const url = resolveApiUrl(`/api/public/docs/article-feedback`);
   const response = await fetch(url, { method: "POST", body: formData });
