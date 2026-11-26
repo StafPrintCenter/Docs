@@ -29,6 +29,7 @@ export function ArticleFeedback({ articleKey: articleKeyProp }: ArticleFeedbackP
   const [turnstileResetSignal, setTurnstileResetSignal] = useState(0);
 
   const hasVoted = feedback !== null;
+  const votesDisabled = !turnstileToken || step !== "idle";
 
   const submit = async (vote: "up" | "down", commentValue?: string) => {
     if (!articleKey) return;
@@ -99,16 +100,16 @@ export function ArticleFeedback({ articleKey: articleKeyProp }: ArticleFeedbackP
             <button
               type="button"
               onClick={handleUp}
-              disabled={!turnstileToken}
-              className="inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2 text-sm font-medium text-foreground transition-colors hover:border-emerald/50 hover:bg-emerald/8 hover:text-emerald cursor-pointer"
+              disabled={votesDisabled}
+              className="inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2 text-sm font-medium text-foreground transition-colors hover:border-emerald/50 hover:bg-emerald/8 hover:text-emerald cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
             >
               <ThumbsUp className="size-4" /> Oui
             </button>
             <button
               type="button"
               onClick={handleDownClick}
-              disabled={!turnstileToken}
-              className="inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2 text-sm font-medium text-foreground transition-colors hover:border-coral/50 hover:bg-coral/8 hover:text-coral cursor-pointer"
+              disabled={votesDisabled}
+              className="inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2 text-sm font-medium text-foreground transition-colors hover:border-coral/50 hover:bg-coral/8 hover:text-coral cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
             >
               <ThumbsDown className="size-4" /> Non
             </button>
