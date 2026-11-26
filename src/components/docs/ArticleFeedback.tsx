@@ -4,6 +4,7 @@ import { CheckCircle2, ThumbsDown, ThumbsUp, Loader2, AlertCircle } from "lucide
 import { useArticleFeedback } from "@/hooks/useArticleFeedback";
 import { submitArticleFeedback, DocsFeedbackApiError } from "@/stores/useDocsFeedbackStore";
 import { SITE } from "@/data/site";
+import { TurnstileField } from "@/components/sited";
 
 interface ArticleFeedbackProps {
   /** Optionnel — si absent, déduit automatiquement de l'URL courante (/docs/$space/$slug → "space/slug") */
@@ -24,21 +25,30 @@ export function ArticleFeedback({ articleKey: articleKeyProp }: ArticleFeedbackP
   const [comment, setComment] = useState("");
   const [step, setStep] = useState<Step>("idle");
   const [error, setError] = useState<string | null>(null);
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const [turnstileResetSignal, setTurnstileResetSignal] = useState(0);
 
   const hasVoted = feedback !== null;
 
   const submit = async (vote: "up" | "down", commentValue?: string) => {
     if (!articleKey) return;
+    if (!turnstileToken) {
+      setError("Veuillez valider la vérification anti-robot.");
+      return;
+    }
     setError(null);
     setStep("submitting");
     try {
-      const result = await submitArticleFeedback({ articleKey, vote, comment: commentValue });
+      const result = await submitArticleFeedback({ articleKey, vote, comment: commentValue, turnstileToken });
       save({ vote: result.vote, comment: result.comment ?? undefined, at: result.createdAt });
       setStep("submitted");
     } catch (err) {
       const message = err instanceof DocsFeedbackApiError ? err.message : "Une erreur est survenue lors de l'envoi.";
       setError(message);
       setStep(vote === "down" ? "askComment" : "idle");
+    } finally {
+      setTurnstileToken(null);
+      setTurnstileResetSignal((current) => current + 1);
     }
   };
 
@@ -68,6 +78,15 @@ export function ArticleFeedback({ articleKey: articleKeyProp }: ArticleFeedbackP
 
   return (
     <section className="mt-14 rounded-2xl border border-border bg-card p-6">
+      {!hasVoted && (
+        <div className="mb-4">
+          <TurnstileField
+            action="article_feedback"
+            onTokenChange={setTurnstileToken}
+            resetSignal={turnstileResetSignal}
+          />
+        </div>
+      )}
       {step === "idle" && !hasVoted && (
         <>
           <h2 className="font-display text-lg font-semibold text-foreground">
@@ -80,6 +99,7 @@ export function ArticleFeedback({ articleKey: articleKeyProp }: ArticleFeedbackP
             <button
               type="button"
               onClick={handleUp}
+              disabled={!turnstileToken}
               className="inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2 text-sm font-medium text-foreground transition-colors hover:border-emerald/50 hover:bg-emerald/8 hover:text-emerald cursor-pointer"
             >
               <ThumbsUp className="size-4" /> Oui
@@ -87,6 +107,7 @@ export function ArticleFeedback({ articleKey: articleKeyProp }: ArticleFeedbackP
             <button
               type="button"
               onClick={handleDownClick}
+              disabled={!turnstileToken}
               className="inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2 text-sm font-medium text-foreground transition-colors hover:border-coral/50 hover:bg-coral/8 hover:text-coral cursor-pointer"
             >
               <ThumbsDown className="size-4" /> Non
@@ -113,6 +134,7 @@ export function ArticleFeedback({ articleKey: articleKeyProp }: ArticleFeedbackP
             <button
               type="button"
               onClick={handleSendComment}
+              disabled={!turnstileToken}
               className="rounded-lg bg-brand px-4 py-2 text-sm font-medium text-brand-foreground transition-colors hover:bg-brand-strong"
             >
               Envoyer mon retour
@@ -120,6 +142,7 @@ export function ArticleFeedback({ articleKey: articleKeyProp }: ArticleFeedbackP
             <button
               type="button"
               onClick={handleSkipComment}
+              disabled={!turnstileToken}
               className="text-sm font-medium text-muted-foreground hover:text-foreground"
             >
               Passer, envoyer sans commentaire
