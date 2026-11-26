@@ -4,15 +4,7 @@ import type { APIArticleFeedback, ArticleVote } from "@/data/docs-feedback";
 
 type FeedbackResponse = { data: APIArticleFeedback };
 
-export class DocsFeedbackApiError extends Error {
-  status: number;
-  fieldErrors?: Record<string, string[]>;
-  constructor(message: string, status: number, fieldErrors?: Record<string, string[]>) {
-    super(message);
-    this.status = status;
-    this.fieldErrors = fieldErrors;
-  }
-}
+export { ApiError as DocsFeedbackApiError } from "@/lib/api/error";
 
 export interface SubmitArticleFeedbackParams {
   articleKey: string;
@@ -38,17 +30,7 @@ export async function submitArticleFeedback(params: SubmitArticleFeedbackParams)
   const response = await fetch(url, { method: "POST", body: formData });
 
   if (!response.ok) {
-    let payload: { message?: string; errors?: Record<string, string[]> } = {};
-    try {
-      payload = await response.json();
-    } catch {
-      // corps non-JSON — repli générique
-    }
-    throw new DocsFeedbackApiError(
-      payload.message ?? "Erreur lors de l'envoi de votre avis.",
-      response.status,
-      payload.errors
-    );
+    throw await parseApiError(response, "Erreur lors de l'envoi de votre avis.");
   }
 
   const json: FeedbackResponse = await response.json();
