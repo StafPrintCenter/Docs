@@ -1,4 +1,5 @@
 import { defineArticle } from "@/content/docs/define";
+import images from "@/assets/images";
 
 export const article = defineArticle("prendre-un-rendez-vous",
   "Prendre un rendez-vous",
@@ -10,7 +11,7 @@ export const article = defineArticle("prendre-un-rendez-vous",
 
 Le module de [prise de rendez-vous](https://stafprint.com/tools/appointment) permet de réserver un échange avec l'équipe STAF PRINT CENTER en **4 étapes simples**.
 
-[![Capture étapes de prise rendez-vous](https://cdn.jsdelivr.net/gh/stafprintcenter/Files/Images/Captures/Landing-Appointment.png)](https://stafprint.com/tools/appointment)
+[![Capture étapes de prise rendez-vous](${images.lAppoint})](https://stafprint.com/tools/appointment)
 
 ---
 

@@ -1,4 +1,5 @@
 import { defineArticle } from "@/content/docs/define";
+import images from "@/assets/images";
 
 export const article = defineArticle("signaler-un-probleme",
   "Signaler un problème sur un contenu",
@@ -10,7 +11,7 @@ export const article = defineArticle("signaler-un-probleme",
 
 Vous avez la possibilité de signaler tout dysfonctionnement ou erreur directement depuis la page de détail de la ressource concernée (article de blog, service, formation ou réalisation).
 
-![Capture bouton de signalement](https://cdn.jsdelivr.net/gh/stafprintcenter/Files/Images/Captures/Landing-Report.png)
+![Capture bouton de signalement](${images.lAppoint})
 
 ---
 
