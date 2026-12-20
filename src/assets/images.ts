@@ -3,5 +3,5 @@ const Landing = `${SPC}/Site/docs/landing`;
 
 export default {
   lAppoint: `${Landing}/appointment.png`,
-  lRepport: `${Landing}/report.png`,
+  lReport: `${Landing}/report.png`,
 };
