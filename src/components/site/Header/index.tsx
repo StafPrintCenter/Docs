@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Bookmark, BookOpen, LifeBuoy, PanelLeftOpen, Search, SquareMenu, X } from "lucide-react";
-import logos from "@/assets/logos.json";
+import logos from "@/assets/logos";
 import { spaceNav, firstArticleParams } from "@/data/content/docs";
 import { ThemeToggle } from "@/components/docs/ThemeToggle";
 import { SpacePicker } from "./SpacePicker";
